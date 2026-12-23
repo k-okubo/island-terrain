@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>島の地形変化シミュレーター</title>
+<meta name="description" content="ランダムな島の地形が、河川侵食・堆積・海食で変わっていく様子を 1 ステップずつ 3D で観察するシミュレーター">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body>
+<div id="app">
+  <section id="view" aria-label="島の 3D 表示">
+    <canvas id="gl" tabindex="0" aria-label="島の立体模型。ドラッグで回転、ホイールで拡大"></canvas>
+    <div id="tags"></div>
+    <div class="over" id="head">
+      <div><h1>島の地形変化シミュレーター</h1><p id="count">ステップ 0</p><p id="stage">準備中</p></div>
+      <div id="tools">
+        <select id="layer" aria-label="表示する情報"></select>
+        <button id="cam">真上から見る</button>
+      </div>
+    </div>
+    <div class="over" id="foot"><div id="probe"></div><div id="scale"><div id="cap"></div><div id="ramp"></div><div id="ends"><span id="lo"></span><span id="hi"></span></div><div id="keys"></div></div></div>
+    <div id="err" role="alert" hidden></div>
+  </section>
+  <section id="bar" aria-label="再生と断面">
+    <div id="tl"><input type="range" id="time" min="0" max="0" value="0" aria-label="観察するステップ"><p><span>島の生成 → 侵食と堆積</span><span id="tlend"></span></p></div>
+    <div id="keysrow">
+      <button id="play" class="main">再生</button>
+      <button id="back">1つ戻る</button>
+      <button id="fwd">1つ進む</button>
+      <button id="ph">工程を1つ進む</button>
+      <select id="speed" aria-label="再生の速さ"><option value="700">ゆっくり</option><option value="250">ふつう</option><option value="90">速い</option><option value="0">最速</option></select>
+      <button id="branch" hidden>ここからやり直す</button>
+    </div>
+    <div id="sect">
+      <div id="sectop"><label for="row">断面の位置 <input type="range" id="row" min="4" max="96" step="0.5" value="50"></label><label class="chk"><input type="checkbox" id="cut">手前を切り取る</label></div>
+      <canvas id="prof" role="img" aria-label="選んだ位置の東西断面図。基盤岩、堆積物、海、最初の地形の線"></canvas>
+    </div>
+  </section>
+  <aside aria-label="設定">
+    <h2>島</h2>
+    <div id="two"><label>形<select id="shape"><option value="bay">湾のある島</option><option value="round">丸い島</option><option value="long">細長い島</option><option value="isles">群島</option></select></label><label>シード<input type="number" id="seed" min="0" max="999999" step="1"></label></div>
+    <div id="make"><button id="rand" class="main">ランダムな島</button><button id="again">最初から</button></div>
+    <h2>1ステップの工程</h2>
+    <ul id="proc"></ul>
+    <p class="note">棒は、このステップで動いた土砂の量です。チェックを外すと、その工程は次のステップから止まります。</p>
+    <h2>いまの島</h2>
+    <dl id="facts"></dl>
+    <h2>条件</h2>
+    <label class="f" for="preset">組み合わせ<select id="preset"></select></label>
+    <div id="sliders"></div>
+    <p class="note">変更は次のステップから効きます。島の起伏だけは「最初から」を押すと反映されます。格子を変えると最初から計算し直します。</p>
+    <label class="f" for="n">格子<select id="n"><option value="128">128 × 128（軽い）</option><option value="192">192 × 192</option><option value="256">256 × 256（標準）</option><option value="384">384 × 384（細かい）</option></select></label>
+    <label class="chk"><input type="checkbox" id="names" checked>地形の名前を表示</label>
+  </aside>
+</div>
+<script>
+// ES モジュールは file:// では読み込めないため、直接開いた人に起動方法を伝える
+if (location.protocol === 'file:') {
+  const e = document.getElementById('err');
+  e.hidden = false;
+  e.textContent = 'このファイルは直接開けません。フォルダで npm start を実行し、表示された URL を開いてください。';
+}
+</script>
+</body>
+</html>
